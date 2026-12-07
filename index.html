@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pixel-art-upscaler — demo</title>
+  <style>
+    body { font-family: monospace; background: #10131a; color: #e8e6df; max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+    h1 { font-size: 22px; }
+    p { color: #a9b0c0; line-height: 1.6; }
+    .row { display: flex; gap: 24px; flex-wrap: wrap; margin: 20px 0; }
+    figure { margin: 0; text-align: center; }
+    figcaption { margin-top: 8px; color: #c6ccd8; font-size: 14px; }
+    canvas { background: #fff; image-rendering: pixelated; border: 4px solid #2b3242; }
+    button { font: inherit; padding: 8px 14px; margin-right: 8px; background: #2b3242; color: #fff; border: 2px solid #4a5468; border-radius: 6px; cursor: pointer; }
+    button.active { background: #3d5a3a; border-color: #6da368; }
+    code { color: #ffd23f; }
+  </style>
+</head>
+<body>
+  <h1>pixel-art-upscaler — demo</h1>
+  <p>The same 10&times;8 sprite, upscaled in the browser. The left one uses
+  <code>imageSmoothingEnabled = false</code> (nearest neighbour — what the
+  CLI does). The right one is the default smoothed upscale most image
+  tools produce. Pick a factor and compare the edges.</p>
+
+  <div>
+    <button type="button" data-factor="2">2x</button>
+    <button type="button" data-factor="4" class="active">4x</button>
+    <button type="button" data-factor="8">8x</button>
+  </div>
+
+  <div class="row">
+    <figure>
+      <canvas id="orig" width="10" height="8"></canvas>
+      <figcaption>original 10&times;8</figcaption>
+    </figure>
+    <figure>
+      <canvas id="crisp" width="40" height="32"></canvas>
+      <figcaption>nearest neighbour (crisp)</figcaption>
+    </figure>
+    <figure>
+      <canvas id="smooth" width="40" height="32"></canvas>
+      <figcaption>smoothed (blurry)</figcaption>
+    </figure>
+  </div>
+
+  <p>Try it on a real file with the CLI:
+  <code>pixel-upscale sprite.png -o sprite-4x.png --factor 4</code></p>
+
+  <script>
+    // A classic 10x8 space invader, one character per pixel.
+    const SPRITE = [
+      "..X....X..",
+      "...X..X...",
+      "..XXXXXX..",
+      ".XX.XX.XX.",
+      "XXXXXXXXXX",
+      "X.XXXXXX.X",
+      "X.X....X.X",
+      "...XX.XX.."
+    ];
+    const COLOR = "#58b368";
+
+    const orig = document.getElementById("orig");
+    const octx = orig.getContext("2d");
+    SPRITE.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] === "X") { octx.fillStyle = COLOR; octx.fillRect(x, y, 1, 1); }
+      }
+    });
+
+    function render(factor) {
+      for (const [id, smooth] of [["crisp", false], ["smooth", true]]) {
+        const c = document.getElementById(id);
+        c.width = 10 * factor;
+        c.height = 8 * factor;
+        const ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = smooth;
+        ctx.drawImage(orig, 0, 0, c.width, c.height);
+      }
+    }
+
+    render(4);
+    document.querySelectorAll("[data-factor]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-factor]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render(Number(btn.dataset.factor));
+      });
+    });
+  </script>
+</body>
+</html>

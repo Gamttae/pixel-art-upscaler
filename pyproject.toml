@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixel-art-upscaler"
+version = "0.1.0"
+description = "Upscale pixel art by an integer factor with nearest-neighbour sampling, so it stays crisp"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Gamttae" }]
+
+[project.scripts]
+pixel-upscale = "pixel_art_upscaler.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
